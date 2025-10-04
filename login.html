@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Login</title></head>
+<link rel="stylesheet" href="login.css">
+<body >
+    <div class="bb">
+        
+  
+  
+  <form id="loginForm">
+    <center>
+    <h2>Login</h2>
+    </center>
+    <input id="email" type="email" placeholder="email" required />
+    <br><br>
+    <input id="password" type="password" placeholder="password" required />
+    <br><br>
+    <button>Login</button>
+    <br><br>
+    <center>
+    <p><a href="signup.html">Sign up</a></p>
+    </center>
+  </form>
+  <a href="index.html" class="btn">⬅ Back to Home</a>
+  
+  
+  
+  
+  </div>
+<script type="module">
+  // Use the Firebase modular SDK via CDN
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+  import { getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+  // <-- REPLACE with your config from Firebase console
+  const firebaseConfig = {
+    apiKey: "AIzaSyC_leM0fyaq0CX2XJoFblsk2i1RkwiuGyo",
+    authDomain: "bloodbank-bfcc3.firebaseapp.com",
+    projectId: "bloodbank-bfcc3",
+    storageBucket: "bloodbank-bfcc3.firebasestorage.app",
+    messagingSenderId: "430057216241",
+    appId: "1:430057216241:web:69107c4e6dbd96ef45f150",
+    measurementId: "G-BVBSMZG2E6"
+  };
+
+  export const app = initializeApp(firebaseConfig);
+  export const auth = getAuth(app);
+  export const db = getFirestore(app);
+  export const timestamp = serverTimestamp;
+</script>
+  <script type="module">
+    import './common-firebase.js';
+    import { auth, db } from './common-firebase.js';
+    import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        // fetch role from users collection
+        const udoc = await getDoc(doc(db, 'users', cred.user.uid));
+        if (!udoc.exists()) {
+          // fallback to requester
+          location.href = 'requestor-dashboard.html';
+          return;
+        }
+        const role = udoc.data().role;
+        if (role === 'admin') location.href = 'admin-dashboard.html';
+        else if (role === 'donor') location.href = 'donor-dashboard.html';
+        else location.href = 'requestor-dashboard.html';
+      } catch (err) {
+        alert('Login failed: ' + err.message);
+      }
+    });
+
+    
+  </script>
+</body>
+</html>
